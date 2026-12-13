@@ -1,0 +1,41 @@
+# Netlify deployment settings.
+# Netlify installs dependencies, runs `npm run build`, then serves the
+# generated `dist` folder as static files. No server or database is needed:
+# the whole game runs in the player's browser and saves to localStorage.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Node 22 is a long-term-support release; Node 20 reached end of life in April 2026.
+  NODE_VERSION = "22"
+
+# Single-page-app fallback: the game has one page and switches screens in
+# JavaScript, so any unknown path (e.g. a shared link to /play) serves
+# index.html instead of a 404. Real files such as /assets/... are served first.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Hashed build assets (their names change whenever their content changes), so
+# browsers may cache them for a year.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# index.html must always be re-checked so players get new builds straight away.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Basic security headers for every page.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

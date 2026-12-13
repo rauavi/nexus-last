@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+*.log
+.env
+.env.*
+# Netlify CLI local state
+.netlify
+# Personal editor / assistant settings
+.claude/settings.local.json
